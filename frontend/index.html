@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSIDA Investor Services Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-building-shield logo-icon"></i>
+                <div class="logo-text">
+                    <h2>UPSIDA</h2>
+                    <span>Investor Portal</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-target="dashboard-view">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="investors-view">
+                    <i class="fa-solid fa-user-tie"></i> Investors List
+                </a>
+                <a href="#" class="nav-item" data-target="plots-view">
+                    <i class="fa-solid fa-map-location-dot"></i> Available Plots
+                </a>
+                <a href="#" class="nav-item" data-target="call-logs-view">
+                    <i class="fa-solid fa-phone-volume"></i> Calls & Campaigns
+                </a>
+                <a href="#" class="nav-item" data-target="faq-view">
+                    <i class="fa-solid fa-circle-question"></i> Help & FAQ
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="api-status">
+                    <div class="status-indicator online" id="backend-status-light"></div>
+                    <span id="backend-status-text">Connecting to API...</span>
+                </div>
+                <div class="connection-config">
+                    <label for="api-url-input">API Base URL:</label>
+                    <input type="text" id="api-url-input" value="http://localhost:8000" placeholder="http://localhost:8000">
+                    <button id="api-reconnect-btn"><i class="fa-solid fa-arrows-rotate"></i> Connect</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p id="page-subtitle">Select an investor profile below to load customized metrics.</p>
+                </div>
+                <div class="investor-selector-container">
+                    <i class="fa-solid fa-building"></i>
+                    <select id="investor-select">
+                        <option value="">-- Choose Investor Profile --</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-section active">
+                <div id="no-investor-selected-overlay" class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                    </div>
+                    <h3>No Investor Selected</h3>
+                    <p>Please select an investor from the dropdown at the top right of the page to load the dashboard analytics, complaints, and plots data.</p>
+                </div>
+
+                <div id="dashboard-content" class="dashboard-grid hide">
+                    <!-- Investor Info Card -->
+                    <div class="info-card glass-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-address-card"></i> Investor Profile</h3>
+                            <span class="badge" id="inv-industry">Automobile</span>
+                        </div>
+                        <div class="profile-details">
+                            <div class="detail-item">
+                                <span class="label">Company Name</span>
+                                <span class="value" id="inv-company">ABC Manufacturing Pvt Ltd</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Owner Name</span>
+                                <span class="value" id="inv-owner">Rajesh Sharma</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">PAN Number</span>
+                                <span class="value" id="inv-pan">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">GST Number</span>
+                                <span class="value" id="inv-gst">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Phone</span>
+                                <span class="value" id="inv-phone">9876543210</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">Email</span>
+                                <span class="value" id="inv-email">rajesh@abc.com</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">City</span>
+                                <span class="value" id="inv-city">Kanpur</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Summary Cards -->
+                    <div class="stats-container">
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon purple"><i class="fa-solid fa-file-invoice"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">Applications</span>
+                                <span class="stat-value" id="stat-apps">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon blue"><i class="fa-solid fa-file-contract"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">Active Leases</span>
+                                <span class="stat-value" id="stat-leases">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon red"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">Payments Pending</span>
+                                <span class="stat-value" id="stat-payments">₹0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label">Open Complaints</span>
+                                <span class="stat-value" id="stat-complaints">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Container -->
+                    <div class="tabs-panel glass-panel">
+                        <div class="tab-headers">
+                            <button class="tab-btn active" data-tab="tab-applications">Applications</button>
+                            <button class="tab-btn" data-tab="tab-leases">Leases</button>
+                            <button class="tab-btn" data-tab="tab-payments">Payments</button>
+                            <button class="tab-btn" data-tab="tab-complaints">Complaints</button>
+                            <button class="tab-btn" data-tab="tab-requests">Service Requests</button>
+                        </div>
+                        <div class="tab-content-area">
+                            <!-- Applications Tab -->
+                            <div id="tab-applications" class="tab-pane active">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>App ID</th>
+                                                <th>Plot No</th>
+                                                <th>App Date</th>
+                                                <th>Status</th>
+                                                <th>Pending Action</th>
+                                                <th>Reviewer Notes</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbl-applications">
+                                            <!-- Dyn rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- Leases Tab -->
+                            <div id="tab-leases" class="tab-pane">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Lease ID</th>
+                                                <th>Plot No</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Status</th>
+                                                <th>Rent (Monthly)</th>
+                                                <th>Sec Deposit</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbl-leases">
+                                            <!-- Dyn rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Payments Tab -->
+                            <div id="tab-payments" class="tab-pane">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Payment ID</th>
+                                                <th>Type</th>
+                                                <th>Amount Due</th>
+                                                <th>Due Date</th>
+                                                <th>Status</th>
+                                                <th>Transaction ID</th>
+                                                <th>Method</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbl-payments">
+                                            <!-- Dyn rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Complaints Tab -->
+                            <div id="tab-complaints" class="tab-pane">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Ticket ID</th>
+                                                <th>Category</th>
+                                                <th>Priority</th>
+                                                <th>Issue Reported</th>
+                                                <th>Status</th>
+                                                <th>Resolution Details</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbl-complaints">
+                                            <!-- Dyn rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Service Requests Tab -->
+                            <div id="tab-requests" class="tab-pane">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Request ID</th>
+                                                <th>Type</th>
+                                                <th>Description</th>
+                                                <th>Target Date</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbl-requests">
+                                            <!-- Dyn rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Investors List View -->
+            <section id="investors-view" class="view-section">
+                <div class="grid-panel glass-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-users"></i> All Registered Investors</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Company</th>
+                                    <th>Owner</th>
+                                    <th>PAN</th>
+                                    <th>GSTIN</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>City</th>
+                                    <th>Industry</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-all-investors">
+                                <!-- Dyn rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Plots View -->
+            <section id="plots-view" class="view-section">
+                <div class="grid-panel glass-panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-cubes"></i> UPSIDA Industrial Plots</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Plot ID</th>
+                                    <th>Plot No</th>
+                                    <th>Sector</th>
+                                    <th>Industrial Area</th>
+                                    <th>Size (sq. m.)</th>
+                                    <th>Status</th>
+                                    <th>Price (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-all-plots">
+                                <!-- Dyn rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Telephony & Campaigns View -->
+            <section id="call-logs-view" class="view-section">
+                <div class="call-logs-grid">
+                    <!-- Call logs Table -->
+                    <div class="glass-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-phone"></i> Virtual Vaani Call Logs (SIP Audit Trails)</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Call ID</th>
+                                        <th>Phone</th>
+                                        <th>Direction</th>
+                                        <th>Status</th>
+                                        <th>Duration</th>
+                                        <th>DTMF</th>
+                                        <th>Conversational Transcript</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl-call-logs">
+                                    <!-- Dyn rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Campaigns Grid -->
+                    <div class="glass-panel" style="margin-top: 24px;">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-bullhorn"></i> Outbound Voice Campaigns</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Campaign ID</th>
+                                        <th>Campaign Name</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                        <th>Max Retries</th>
+                                        <th>Targets Queued</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbl-campaigns">
+                                    <!-- Dyn rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ & Help View -->
+            <section id="faq-view" class="view-section">
+                <div class="faq-layout">
+                    <div class="faq-accordion-section glass-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-circle-question"></i> Frequently Asked Questions</h3>
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="faq-search" placeholder="Search questions...">
+                            </div>
+                        </div>
+                        <div class="faq-list" id="faq-accordion">
+                            <!-- Dyn populated -->
+                        </div>
+                    </div>
+
+                    <!-- Voice / Chat Bot Simulation Section -->
+                    <div class="bot-section glass-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-robot"></i> UPSIDA AI Assist (Chatbot Simulation)</h3>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chat-messages-container">
+                                <div class="chat-message bot">
+                                    <div class="message-content">
+                                        Hello! I am your UPSIDA Assistant. Ask me anything about plots, lease renewals, or complaints.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="chat-input" placeholder="Type your query (e.g. How to apply for plot?)...">
+                                <button id="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>
